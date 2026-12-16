@@ -1,0 +1,14 @@
+digraph G {
+  graph [rankdir=TB, labeljust=l, fontname="Liberation Sans", nodesep=0.3, ranksep=0.25, dpi=300, newrank=true];
+  node [shape=box, style="rounded,filled", fontname="Liberation Sans", fontsize=12, color="#3d4b5c", fillcolor="#ffffff", penwidth=1, margin="0.10,0.05"];
+  edge [color="#3d4b5c", arrowsize=0.6];
+  subgraph cluster_a { label="Analysis A: file-property baseline"; fontname="Liberation Sans"; fontsize=12; style="rounded"; color="#9aa7b5";
+    A1 [label="Benchmark images\nfile properties f(x)"]; A2 [label="Grouped leave-one-\ngenerator-out classifier"]; A3 [label="Output: AUROC_F", fillcolor="#fff4e0"]; A1->A2->A3; }
+  subgraph cluster_b { label="Analysis B: controlled re-encoding"; fontname="Liberation Sans"; fontsize=12; style="rounded"; color="#9aa7b5";
+    B1 [label="Conditions c\noriginal | format only |\nresize only | matched"]; B2 [label="Pretrained detector\nscores s_d(c(x))"]; B3 [label="Output: AUROC by\ncondition, paired change", fillcolor="#fff4e0"]; B1->B2->B3; }
+  subgraph cluster_c { label="Analysis C: incremental AUROC"; fontname="Liberation Sans"; fontsize=12; style="rounded"; color="#9aa7b5";
+    C0 [label="Inputs: f(x) from A,\ndetector scores from B"]; C1 [label="F, D and F+D classifiers\nsame grouped folds,\nmatched files"]; C2 [label="Output: ΔAUROC", fillcolor="#fff4e0"]; C0->C1->C2; }
+  subgraph cluster_d { label="Analysis D: transfer"; fontname="Liberation Sans"; fontsize=12; style="rounded"; color="#9aa7b5";
+    D1 [label="Heads fitted on history-\nmatched FraudBench data"]; D2 [label="Applied to held-out generators,\nTGIF and SID-Set"]; D3 [label="Output: AUROC vs.\npredefined criterion", fillcolor="#fff4e0"]; D1->D2->D3; }
+   {rank=same; A1; B1;} {rank=same; C0; D1;} A3 -> C0 [style=invis]; B3 -> D1 [style=invis]; A1 -> B1 [style=invis];
+}

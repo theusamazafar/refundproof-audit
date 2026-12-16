@@ -1,0 +1,32 @@
+@startuml
+skinparam defaultFontName Arial
+skinparam roundcorner 12
+rectangle "Analysis A: file-property baseline" as A {
+  rectangle "Benchmark images\nfile properties f(x)" as A1
+  rectangle "Grouped leave-one-generator-out classifier" as A2
+  rectangle "Output: AUROC_F" as A3 #FFF4E0
+}
+rectangle "Analysis B: controlled re-encoding" as B {
+  rectangle "Conditions c\noriginal | format only | resize only | matched" as B1
+  rectangle "Pretrained detector scores s_d(c(x))" as B2
+  rectangle "Output: AUROC by condition, paired change" as B3 #FFF4E0
+}
+rectangle "Analysis C: incremental AUROC" as C {
+  rectangle "Inputs: f(x) from A, detector scores from B" as C0
+  rectangle "F, D and F+D classifiers\nsame grouped folds, matched files" as C1
+  rectangle "Output: ΔAUROC" as C2 #FFF4E0
+}
+rectangle "Analysis D: transfer" as D {
+  rectangle "Heads fitted on history-matched FraudBench data" as D1
+  rectangle "Applied to held-out generators, TGIF and SID-Set" as D2
+  rectangle "Output: AUROC vs. predefined criterion" as D3 #FFF4E0
+}
+A1 --> A2
+A2 --> A3
+B1 --> B2
+B2 --> B3
+C0 --> C1
+C1 --> C2
+D1 --> D2
+D2 --> D3
+@enduml
