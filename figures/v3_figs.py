@@ -1,8 +1,10 @@
-import sys; sys.path.insert(0,'/home/claude/figs'); import style
+import os
+RP=os.environ.get('RP_ROOT',os.path.join(os.path.dirname(os.path.abspath(__file__)),'..','data'))
+import sys; sys.path.insert(0,os.path.dirname(os.path.abspath(__file__))); import style
 import pandas as pd, numpy as np, matplotlib.pyplot as plt
-O='/home/claude/figs/v3/'
+O=RP+'/figs/v3/'; os.makedirs(O,exist_ok=True)
 # ---------- Fig 2: file-property leakage ----------
-C=pd.read_csv('/home/claude/fb2/out_c/results_c.csv'); T=pd.read_csv('/home/claude/s3a/RefundProof_S3a/results_tgif.csv')
+C=pd.read_csv(RP+'/fb2/out_c/results_c.csv'); T=pd.read_csv(RP+'/s3a/RefundProof_S3a/results_tgif.csv')
 gen=['gpt-image-2','grok-imagine-image','nano-banana-2','qwen-image-2.0-pro','qwen-image-edit-max','wan2.7-image-pro']
 rows=[]
 for g in gen:
@@ -31,7 +33,7 @@ for sp in ('top','right','left'): ax.spines[sp].set_visible(False)
 ax.tick_params(axis='y',length=0); ax.legend(loc='lower left',bbox_to_anchor=(0,1.0),frameon=False,fontsize=8.5)
 fig.tight_layout(); fig.savefig(O+'Fig2_file_property_bias.pdf'); fig.savefig(O+'Fig2_file_property_bias.png',dpi=300); plt.close()
 # ---------- Fig 3: FraudBench detectors (joint group bootstrap, Addendum L) ----------
-EE=pd.read_csv('/home/claude/fb2/out_e/results_e.csv'); EE=EE[EE.task=='T1'].drop_duplicates('model').set_index('model')
+EE=pd.read_csv(RP+'/fb2/out_e/results_e.csv'); EE=EE[EE.task=='T1'].drop_duplicates('model').set_index('model')
 g=lambda m: EE.loc[m,['pooled','pooled_lo','pooled_hi']].tolist() if m in EE.index else [np.nan]*3
 models=[('Z0_GenImage','Zero-shot GenImage','Z0_GenImage_hist'),('Z0_ProGAN','Zero-shot ProGAN1600','Z0_ProGAN1600_hist'),('H1_GenImage','H1 GenImage','H1_GenImage_hist'),('H1_ProGAN','H1 ProGAN1600','H1_ProGAN_hist'),('H2_GenImage','H2 GenImage','H2_GenImage_hist'),('H2_ProGAN','H2 ProGAN1600','H2_ProGAN_hist'),('H3_Both','H3 both','H3_Both_hist')]
 rows=[(lab,*g(m+'_orig'),*g(m+'_norm'),*g(hm)) for m,lab,hm in models]
@@ -52,7 +54,7 @@ for sp in ('top','right','left'): ax.spines[sp].set_visible(False)
 ax.tick_params(axis='y',length=0); ax.legend(loc='lower left',bbox_to_anchor=(0,1.0),ncol=3,frameon=False,fontsize=8.5)
 fig.tight_layout(); fig.savefig(O+'Fig3_fraudbench_detectors.pdf'); fig.savefig(O+'Fig3_fraudbench_detectors.png',dpi=300); plt.close()
 # ---------- Fig 4: controls 2x2 ----------
-R4=pd.read_csv('/home/claude/s4b/RefundProof_S4/results_s4b.csv'); B=pd.read_csv('/home/claude/s8/results_s8.csv')
+R4=pd.read_csv(RP+'/s4b/RefundProof_S4/results_s4b.csv'); B=pd.read_csv(RP+'/s8/results_s8.csv')
 P={'NPR':'NPR','UnivFD':'UnivFD','ForgeLens_GenImage_native':'ForgeLens GenImage','ForgeLens_ProGAN1600_native':'ForgeLens ProGAN1600','BFree':'B-Free'}
 S={'SID-synthetic':'(a) SID-Set synthetic','TGIF-SDXL':'(b) TGIF SDXL-fr','SID-tampered':'(c) SID-Set tampered','TGIF-SD2sp':'(d) TGIF SD2-sp (control)'}
 A=pd.concat([R4[R4.detector.isin(P)],B])
