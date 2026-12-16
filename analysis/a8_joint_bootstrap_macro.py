@@ -1,3 +1,6 @@
+import os
+RP=os.environ.get('RP_ROOT',os.path.join(os.path.dirname(os.path.abspath(__file__)),'..','data'))
+os.makedirs(os.path.join(RP,'fb2/out_e'),exist_ok=True)
 # Addendum L (exploratory reporting, 2026-12-15): joint group bootstrap across held-out runs,
 # macro-average AUROC over held-out generators, transmission-subset original AUROC.
 import numpy as np, pandas as pd
@@ -5,13 +8,13 @@ from pathlib import Path
 from sklearn.metrics import roc_auc_score
 from scipy.special import expit
 SEED, NB = 2026, 1000
-O = Path('/home/claude/fb2/out_e')
-C = pd.read_csv('/home/claude/fb2/out_c/predictions_c.csv.gz')
-D = pd.read_csv('/home/claude/fb2/out_d/predictions_d.csv.gz')
-P = pd.read_csv('/home/claude/fb2/out/predictions.csv.gz', usecols=['spec','heldout','cond','image_id','p','kind','group'])
+O = Path(RP+'/fb2/out_e')
+C = pd.read_csv(RP+'/fb2/out_c/predictions_c.csv.xz')
+D = pd.read_csv(RP+'/fb2/out_d/predictions_d.csv.xz')
+P = pd.read_csv(RP+'/fb2/out/predictions.csv.xz', usecols=['spec','heldout','cond','image_id','p','kind','group'])
 # zero-shot ProGAN1600 on original files, same per-generator evaluation sets as analyze_c
-ev = pd.read_csv('/home/claude/fb2c/raw/RefundProof_FB2c/evaluation_set.csv').set_index('image_id')
-F = pd.read_csv('/home/claude/fb2/raw/RefundProof_FB2b/features/ForgeLens_ProGAN1600__original.csv').set_index('image_id')
+ev = pd.read_csv(RP+'/fb2c/raw/RefundProof_FB2c/evaluation_set.csv').set_index('image_id')
+F = pd.read_csv(RP+'/fb2/raw/RefundProof_FB2b/features/ForgeLens_ProGAN1600__original.csv').set_index('image_id')
 s = expit(F.official_canonical_logit); gens = sorted(ev.loc[ev.kind=='fake_damage','generator'].unique()); rows=[]
 for g in gens:
     te = ev.index[((ev.kind=='fake_damage')&(ev.generator==g))|(ev.kind!='fake_damage')].intersection(s.index)
@@ -54,7 +57,7 @@ for name, q in S.items():
 R = pd.DataFrame(res); R.to_csv(O/'results_e.csv', index=False)
 print(R[['model','task','pooled','pooled_lo','pooled_hi','macro','macro_lo','macro_hi','per_min','per_max','n']].round(3).to_string())
 # paired decrease H3, normalized minus history-matched (T1), joint group bootstrap
-Dd = pd.read_csv('/home/claude/fb2/out_d/predictions_d.csv.gz'); q = Dd[(Dd.model=='H3_Both')&(Dd.kind.isin(['fake_damage','real_damage']))]
+Dd = pd.read_csv(RP+'/fb2/out_d/predictions_d.csv.xz'); q = Dd[(Dd.model=='H3_Both')&(Dd.kind.isin(['fake_damage','real_damage']))]
 a = q[q.cond=='norm'].set_index(['heldout','image_id']); b = q[q.cond=='hist'].set_index(['heldout','image_id']).loc[a.index]
 y = (a.kind=='fake_damage').to_numpy(); pa, pb, g = a.p.to_numpy(), b.p.to_numpy(), a.group.to_numpy()
 u, inv = np.unique(g, return_inverse=True); idx = [np.flatnonzero(inv==i) for i in range(len(u))]; r = np.random.default_rng(SEED); v = []

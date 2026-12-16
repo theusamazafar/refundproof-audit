@@ -1,3 +1,5 @@
+import os
+RP=os.environ.get('RP_ROOT',os.path.join(os.path.dirname(os.path.abspath(__file__)),'..','data'))
 # Addendum H analysis. args: S6 dir (contains FL_*_norm_s6.csv, manifest.csv), out dir
 import sys, numpy as np, pandas as pd
 from pathlib import Path
@@ -6,7 +8,7 @@ from sklearn.preprocessing import StandardScaler
 from sklearn.linear_model import LogisticRegression
 from sklearn.metrics import roc_auc_score
 S6, OUT = map(Path, sys.argv[1:3]); OUT.mkdir(exist_ok=True)
-C = Path('/home/claude/fb2c/raw/RefundProof_FB2c'); D = Path('/home/claude/fb2d_in/RefundProof_FB2d')
+C = Path(RP+'/fb2c/raw/RefundProof_FB2c'); D = Path(RP+'/fb2d_in/RefundProof_FB2d')
 SEED, NB = 2026, 1000
 ev = pd.read_csv(C / 'evaluation_set.csv').set_index('image_id')
 fake, rd = ev.index[ev.kind == 'fake_damage'], ev.index[ev.kind == 'real_damage']

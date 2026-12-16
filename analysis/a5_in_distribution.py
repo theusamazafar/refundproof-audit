@@ -1,12 +1,15 @@
+import os
+RP=os.environ.get('RP_ROOT',os.path.join(os.path.dirname(os.path.abspath(__file__)),'..','data'))
+os.makedirs(os.path.join(RP,'s6'),exist_ok=True)
 import hashlib, numpy as np, pandas as pd
 from sklearn.pipeline import make_pipeline
 from sklearn.preprocessing import StandardScaler
 from sklearn.linear_model import LogisticRegression
 from sklearn.metrics import roc_auc_score
 SEED, NB = 2026, 1000
-M = pd.read_csv('/home/claude/s4b/RefundProof_S4/manifest.csv', dtype={'group': str})
-S = pd.read_csv('/home/claude/s4b/RefundProof_S4/scores.csv')
-F = pd.read_csv('/home/claude/s5/RefundProof_S5/features_s5.csv')
+M = pd.read_csv(RP+'/s4b/RefundProof_S4/manifest.csv', dtype={'group': str})
+S = pd.read_csv(RP+'/s4b/RefundProof_S4/scores.csv')
+F = pd.read_csv(RP+'/s5/RefundProof_S5/features_s5.csv')
 DC = [c for c in S.columns if c not in ('file', 'cond', 'error')]; print('detector cols', DC)
 FC = ['bytes', 'bpp', 'w', 'h', 'aspect', 'is_png', 'jpeg_q', 'has_text', 'blockiness', 'lap_var']
 F = F.copy(); F['bytes'] = np.log(F['bytes']); F['lap_var'] = np.log(F['lap_var'])
@@ -35,5 +38,5 @@ for cond in ('original', 'matched'):
         for n in P: rows.append(dict(cond=cond, subset=sub, model=n, auc=A[n], lo=np.quantile(B[n], .025), hi=np.quantile(B[n], .975), n=len(q)))
         for n, v in Bd.items():
             a, b = n.split('-'); rows.append(dict(cond=cond, subset=sub, model=n, auc=A[a] - A[b], lo=np.quantile(v, .025), hi=np.quantile(v, .975), n=len(q)))
-R = pd.DataFrame(rows); R.to_csv('/home/claude/s6/results_s7.csv', index=False)
+R = pd.DataFrame(rows); R.to_csv(RP+'/s6/results_s7.csv', index=False)
 pd.set_option('display.width', 200); print(R.round(3).to_string(index=False))
