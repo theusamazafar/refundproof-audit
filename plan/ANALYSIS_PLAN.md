@@ -280,3 +280,36 @@ Exploratory (Addendum I not extended to B-Free in advance): with B-Free added to
 3. Transmission subset: original-file AUROC recomputed on exactly the images of the transmission subset.
 4. Transfer criterion: outcome reported at AUROC thresholds 0.60 and 0.65 in addition to the predefined 0.70.
 All four are labeled exploratory reporting analyses. Script: analysis/a8_joint_bootstrap_macro.py.
+
+## Addendum M (2026-12-22, written before any of the analyses below were run; prompted by pre-submission review)
+1. FraudBench file properties after normalization and history matching (CPU). Every FraudBench image is re-created with the
+   exact FB2c/FB2d operations (EXIF transpose, longest side 1,024 px Lanczos, JPEG q90 4:2:0; fakes first 1,600 px q75 for history
+   matching). File properties are measured on the encoded bytes. The FraudBench file-property classifier (log bytes, log pixel count,
+   aspect ratio; quality, format and EXIF are constant after normalization and are dropped) and an extended set adding JPEG-grid
+   blockiness and log Laplacian variance are evaluated with the leave-one-generator-out folds of Result B, pooled and macro-average
+   AUROC, joint group bootstrap (1,000 resamples, seed 2026). T1 and T2.
+2. UnivFD, NPR and B-Free on all FraudBench images (Colab, S10 part B), original, normalized and history-matched (real images use the
+   normalized file in the history-matched condition, as in FB2d). Zero-shot pooled and macro-average AUROC per condition with the
+   joint bootstrap, so that every detector of the study is evaluated on FraudBench.
+3. TGIF detector subsets redrawn (S10 part A). The earlier subsets took the first 600 fakes in archive order, which covers 3-4 of 13
+   COCO object categories. New rule: the 600 SDXL-fr and 600 SD2-sp fakes with the smallest SHA-256(file name); authentic images
+   unchanged (all 343 size-matched per subset). All TGIF detector analyses (Addenda E, F, G, I, J, K and the TGIF part of H) are
+   recomputed with the same decision rules and replace the archive-order results in the main text; the archive-order results are
+   kept in the supplement. SID-Set subsets (hash-sampled) are unchanged.
+Scripts: code/10_tgif_resample_fraudbench_detectors.py; analysis/a10_*.py (written after this addendum).
+
+## Result M (2026-12-23)
+- Execution. S10 part A and S11 ran on Colab T4 (log in data/s10/log.txt). S10 part B ran on Kaggle (two T4 GPUs, images split
+  by image_id mod 2; the shard patch is recorded in data/s10b/s10_sharded.py) after a first Colab run was stopped by the GPU usage
+  limit at 7,670 of 7,928 images and lost. All 21,784 FraudBench scorings completed without errors.
+- M1 (analysis/a10). T1 file-property classifier: original 0.995; normalized 0.591 (0.552-0.630); history-matched 0.592
+  (0.553-0.631). File size alone 0.559 and 0.561; extended set 0.589 and 0.612. T2 between 0.47 and 0.51 (results/results_m1.csv).
+- M2 (analysis/a13). T1 pooled AUROC, original / normalized / history-matched: NPR 0.949 / 0.714 / 0.564; UnivFD 0.457 / 0.422 /
+  0.388; B-Free 0.623 / 0.558 / 0.550. T2: NPR 0.935 / 0.682 / 0.531; UnivFD 0.618 / 0.628 / 0.596; B-Free 0.662 / 0.653 / 0.648
+  (results/results_m2.csv).
+- M3 (analysis/a11, a12; then a4-a7 and figures/v3_figs.py with RP_ROOT=data/m3). The hash-drawn subsets cover all 13 COCO
+  categories per type. SID-Set results reproduce exactly. Every decision of Addenda E-K keeps its outcome: Table 6 has the same
+  eight cases and classifications (TGIF SDXL-fr ForgeLens GenImage 0.995 -> 0.781, format-sensitive); H4 not supported (matched
+  file-property AUROC 0.788 for SDXL-fr); H6 met for SDXL-fr (0.181, 0.153-0.208) and SID-tampered (0.157); no transfer head met the
+  criterion (H1 GenImage 0.723 on SDXL-fr, 0.612 on SID-synthetic, 0.286 on SID-tampered). Deviation: the archive-order results are
+  kept in results/archive_order/ rather than in the supplement.
