@@ -6,7 +6,7 @@ Code, image manifests and the dated analysis plan for the manuscript "Auditing f
 - `plan/ANALYSIS_PLAN.md`: hypotheses and decision rules (Addenda A to L), each written before the corresponding data were analysed, followed by the dated results. Exploratory analyses are marked.
 - `code/`: data acquisition, feature extraction and detector scoring. Scripts 01 to 03 run on Kaggle (GPU T4) and need a Hugging Face token stored as the Kaggle secret `HF_TOKEN`. Scripts 04 to 09 run on Google Colab (`RP_OUT` sets the working folder, default `/content`).
 - `analysis/`: analyses run on the outputs of the code scripts. Inputs are read from `data/` (override with the environment variable `RP_ROOT`).
-- `data/` (unpack with `cat archive/data.tar.xz.part* | tar -xJ`): intermediate outputs of the code scripts used by the analyses: detector scores and features, file-property features, out-of-fold predictions and fold assignments. Large prediction files are xz-compressed.
+- `data/` (unpack with `cat archive/data.tar.xz.part* | tar -xJ`): intermediate outputs of the code scripts used by the analyses: detector scores and features, file-property features, out-of-fold predictions and fold assignments. Large prediction files are xz-compressed. Addendum M inputs and outputs (`data/s10`, `data/s10b`, `data/m3`, `data/s6`, `data/fb2/out_m`, `data/fbm`): `cat archive/data_m.tar.xz.part* | tar -xJ`.
 - `manifests/`: the exact images used. `fraudbench_evaluation_set.csv` lists FraudBench image identifiers (Hugging Face revision 27d94c1a). `tgif_sid_detector_subsets.csv` lists the TGIF and SID-Set files of the detector analyses with subset, class and group: 4,286 evaluation records representing 3,686 unique files, since the 600 SID-Set real images serve as negatives for both the synthetic and tampered subsets. `sid_file_property_set_sha256.csv` gives the SHA-256 of each of the 30,000 SID-Set images in the file-property analysis.
 - `figures/`: scripts, sources and data for Figures 1 to 4.
 - `results/`: result tables behind every number in the manuscript and supplementary material.
@@ -36,6 +36,7 @@ All AUROCs carry 95% group-bootstrap confidence intervals (1,000 resamples, seed
 - `results_s5.csv`: file properties on original and matched files (Addendum G).
 - `results_s6.csv`: transfer of FraudBench heads (Addendum H).
 - `results_s7.csv`, `results_s7_with_bfree.csv`: incremental AUROC (Addendum I).
+- `results_m1.csv`, `results_m2.csv`: Addendum M1 and M2. The TGIF rows of `results_s4b.csv`, `results_s6.csv`, `results_s7*.csv` and `results_s8.csv` use the hash-drawn subsets of Addendum M3; the earlier archive-order results are in `results/archive_order/`.
 
 
 ## Execution order
@@ -48,4 +49,8 @@ All AUROCs carry 95% group-bootstrap confidence intervals (1,000 resamples, seed
 | 5 | `code/08_transfer_features.py`, then `analysis/a4_transfer.py` | Colab, local | `fb2c`, `fb2d_in` |
 | 6 | `analysis/a5` to `a7` | Local | `s6`, `s8` |
 | 7 | `analysis/a8_joint_bootstrap_macro.py`; `a9_joint_bootstrap_tgif_sid.py <predictions> <name>` | Local | `fb2/out_e`, `fb2/out_f` |
-| 8 | `figures/v3_figs.py` | Local | `figs/v3` |
+| 8 | `code/10_tgif_resample_fraudbench_detectors.py` (part A), `code/11_tgif_resample_transfer_features.py` | Colab | `s10` |
+| 9 | `code/10_tgif_resample_fraudbench_detectors.py` (part B, two shards; patch in `data/s10b/s10_sharded.py`) | Kaggle | `s10b` |
+| 10 | `analysis/a10_fraudbench_props_norm_hist.py` (Addendum M1), `a13_fraudbench_other_detectors.py` (M2) | Local | `fb2/out_m`, `s10b` |
+| 11 | `analysis/a11_build_m3_inputs.py`, then with `RP_ROOT=data/m3`: `a12_detector_controls_m3.py`, `a4_transfer.py data/m3/s6in/RefundProof_S6 data/m3/s6out`, `a5` to `a7` (Addendum M3) | Local | `m3` |
+| 12 | `figures/v3_figs.py` with `RP_ROOT=data/m3` (figures of the manuscript) | Local | `m3/figs/v3` |
