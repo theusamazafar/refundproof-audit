@@ -33,13 +33,17 @@ for sp in ('top','right','left'): ax.spines[sp].set_visible(False)
 ax.tick_params(axis='y',length=0); ax.legend(loc='lower left',bbox_to_anchor=(0,1.0),frameon=False,fontsize=8.5)
 fig.tight_layout(); fig.savefig(O+'Fig2_file_property_bias.pdf'); fig.savefig(O+'Fig2_file_property_bias.png',dpi=300); plt.close()
 # ---------- Fig 3: FraudBench detectors (joint group bootstrap, Addendum L) ----------
-EE=pd.read_csv(RP+'/fb2/out_e/results_e.csv'); EE=EE[EE.task=='T1'].drop_duplicates('model').set_index('model')
+EE=pd.read_csv(RP+'/fb2/out_e/results_e.csv')
+if os.path.exists(RP+'/s10b/results_m2.csv'): EE=pd.concat([EE,pd.read_csv(RP+'/s10b/results_m2.csv')])  # Addendum M2
+EE=EE[EE.task=='T1'].drop_duplicates('model').set_index('model')
 g=lambda m: EE.loc[m,['pooled','pooled_lo','pooled_hi']].tolist() if m in EE.index else [np.nan]*3
 models=[('Z0_GenImage','Zero-shot GenImage','Z0_GenImage_hist'),('Z0_ProGAN','Zero-shot ProGAN1600','Z0_ProGAN1600_hist'),('H1_GenImage','H1 GenImage','H1_GenImage_hist'),('H1_ProGAN','H1 ProGAN1600','H1_ProGAN_hist'),('H2_GenImage','H2 GenImage','H2_GenImage_hist'),('H2_ProGAN','H2 ProGAN1600','H2_ProGAN_hist'),('H3_Both','H3 both','H3_Both_hist')]
 rows=[(lab,*g(m+'_orig'),*g(m+'_norm'),*g(hm)) for m,lab,hm in models]
 rows.append(('TruFor zero-shot',*g('A4_TruFor_zero_orig_subset'),*g('A4_TruFor_zero_norm'),np.nan,np.nan,np.nan))
+for d,lab in (('NPR','NPR zero-shot'),('UnivFD','UnivFD zero-shot'),('BFree','B-Free zero-shot')):
+    if 'Z0_'+d+'_orig' in EE.index: rows.append((lab,*g('Z0_'+d+'_orig'),*g('Z0_'+d+'_norm'),*g('Z0_'+d+'_hist')))
 F=pd.DataFrame(rows,columns=['model','o','olo','ohi','n','nlo','nhi','h','hlo','hhi']); F.round(3).to_csv(O+'Fig3_data.csv',index=False)
-fig,ax=plt.subplots(figsize=(6.5,4.2)); cond=[('o','Original files','#1f5fa8','o'),('n','Normalized','#c4501b','s'),('h','History-matched','#2a9d5c','D')]
+fig,ax=plt.subplots(figsize=(6.5,5.0)); cond=[('o','Original files','#1f5fa8','o'),('n','Normalized','#c4501b','s'),('h','History-matched','#2a9d5c','D')]
 for i,r in F.iterrows():
     for j,(k,lab,col,mk) in enumerate(cond):
         if np.isnan(r[k]): continue
